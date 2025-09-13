@@ -1,0 +1,31 @@
+# SDL Tool Server 配置文件
+
+# 服务器设置
+server_port: 8000
+log_level: "DEBUG"  # 可选: DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+# 命令执行设置
+default_timeout: 300  # 默认命令超时时间（秒）
+
+# 路径设置
+reports_dir: "./reports"
+uploads_dir: "./uploads"
+scripts_dir: "./scripts"
+
+# 工具路径设置 (根据实际安装路径修改)
+tools:
+  joern: "/opt/joern/joern-cli/joern"
+  dependency_check: "/opt/dependency-check/bin/dependency-check.sh"
+  maven: "/usr/local/apache-maven/bin/mvn"
+  nuclei: "/usr/local/bin/nuclei"
+  katana: "/usr/local/bin/katana"
+  syft: "/usr/local/bin/syft"
+
+# 高级设置
+max_upload_size: 31457280  # 30MB 上传文件大小限制
+allowed_file_types:
+  - "zip"
+  - "yaml"
+  - "yml"
+  - "sc"
+  - "jar"
