@@ -1,6 +1,7 @@
 import os
 import uuid
-from fastapi import APIRouter, HTTPException, Depends, Body
+import json
+from fastapi import APIRouter, HTTPException, Depends, Body, Query
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
 
@@ -27,6 +28,7 @@ class JoernScanRequest(BaseModel):
 @router.post("/scan", response_model=CommandOutput)
 def scan_with_joern(
     request: JoernScanRequest,
+    return_content: bool = Query(False, description="是否返回报告内容（仅适用于JSON格式报告）"),
     settings: Settings = Depends(get_settings)
 ):
     """
@@ -38,6 +40,7 @@ def scan_with_joern(
     - sources: 执行点数组
     - vulnerability_name: 风险名称（选填，默认为vuln）
     - report_name: 报告名称（非必须，默认系统生成）
+    - return_content: 如果为True，则返回报告JSON内容
     
     返回:
     - 执行结果，包含stdout、stderr、returncode、success和report_path
@@ -97,5 +100,14 @@ def scan_with_joern(
     # 只在成功时添加报告路径
     if response.success:
         response.report_path = report_path
+        
+        # 如果需要返回报告内容（Joern报告总是JSON格式）
+        if return_content:
+            try:
+                with open(report_path, 'r', encoding='utf-8') as f:
+                    json_content = json.load(f)
+                response.report_content = json_content
+            except Exception as e:
+                response.stderr += f"\n读取JSON报告内容时出错: {str(e)}"
     
     return response

@@ -12,6 +12,7 @@ class ToolPaths(BaseModel):
     nuclei: str = "/usr/local/bin/nuclei"
     katana: str = "/usr/local/bin/katana"
     syft: str = "/usr/local/bin/syft"
+    git: str = "git"
 
 
 class Settings(BaseModel):
@@ -27,6 +28,7 @@ class Settings(BaseModel):
     reports_dir: str = Field("./reports", description="报告保存目录")
     uploads_dir: str = Field("./uploads", description="上传文件保存目录")
     scripts_dir: str = Field("./scripts", description="脚本文件目录")
+    clones_dir: str = Field("./clones", description="Git克隆目录")
     
     # 工具路径设置
     tools: ToolPaths = Field(default_factory=ToolPaths)
@@ -77,7 +79,7 @@ class ConfigManager:
         """从YAML配置文件加载配置"""
         try:
             if os.path.exists(file_path):
-                with open(file_path, "r") as f:
+                with open(file_path, "r", encoding='utf-8') as f:
                     return yaml.safe_load(f) or {}
         except Exception as e:
             print(f"加载配置文件错误: {str(e)}")
@@ -108,9 +110,12 @@ class ConfigManager:
         if os.getenv(f"{prefix}SCRIPTS_DIR"):
             config["scripts_dir"] = os.getenv(f"{prefix}SCRIPTS_DIR")
         
+        if os.getenv(f"{prefix}CLONES_DIR"):
+            config["clones_dir"] = os.getenv(f"{prefix}CLONES_DIR")
+        
         # 工具路径设置
         tools_config = {}
-        for tool in ["JOERN", "DEPENDENCY_CHECK", "MAVEN", "NUCLEI", "KATANA", "SYFT"]:
+        for tool in ["JOERN", "DEPENDENCY_CHECK", "MAVEN", "NUCLEI", "KATANA", "SYFT", "GIT"]:
             env_var = f"{prefix}TOOL_{tool}"
             if os.getenv(env_var):
                 tools_config[tool.lower()] = os.getenv(env_var)
@@ -172,7 +177,8 @@ class ConfigManager:
         directories = [
             self.settings.reports_dir,
             self.settings.uploads_dir,
-            self.settings.scripts_dir
+            self.settings.scripts_dir,
+            self.settings.clones_dir
         ]
         
         for directory in directories:
