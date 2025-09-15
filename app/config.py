@@ -29,9 +29,20 @@ class Settings(BaseModel):
     uploads_dir: str = Field("./uploads", description="上传文件保存目录")
     scripts_dir: str = Field("./scripts", description="脚本文件目录")
     clones_dir: str = Field("./clones", description="Git克隆目录")
+    database_dir: str = Field("./database", description="数据库文件目录")
     
     # 工具路径设置
     tools: ToolPaths = Field(default_factory=ToolPaths)
+    
+    # 异步任务设置
+    redis_url: str = Field("redis://localhost:6379/0", description="Redis连接URL")
+    celery_broker_url: str = Field("redis://localhost:6379/0", description="Celery消息代理URL")
+    celery_result_backend: str = Field("redis://localhost:6379/0", description="Celery结果后端URL")
+    max_concurrent_tasks: int = Field(5, description="最大并发任务数")
+    task_result_expires: int = Field(3600, description="任务结果过期时间（秒）")
+    
+    # 数据库设置
+    database_url: str = Field("sqlite:///./database/tasks.db", description="数据库连接URL")
     
     # 高级设置
     max_upload_size: int = Field(30 * 1024 * 1024, description="最大上传文件大小（字节）")
@@ -178,7 +189,8 @@ class ConfigManager:
             self.settings.reports_dir,
             self.settings.uploads_dir,
             self.settings.scripts_dir,
-            self.settings.clones_dir
+            self.settings.clones_dir,
+            self.settings.database_dir
         ]
         
         for directory in directories:

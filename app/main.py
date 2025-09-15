@@ -3,7 +3,7 @@ import logging
 from fastapi.middleware.cors import CORSMiddleware
 
 # 导入路由
-from .routers import system, files
+from .routers import system, files, tasks
 from .routers.tools import joern, dependency_check, maven, syft, nuclei, katana, git
 
 # 配置
@@ -43,6 +43,9 @@ app.include_router(system.router)
 
 # 添加文件路由
 app.include_router(files.router)
+
+# 添加任务管理路由
+app.include_router(tasks.router)
 
 # 添加工具路由
 app.include_router(joern.router)
