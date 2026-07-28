@@ -117,15 +117,24 @@ def validate_nuclei_template(
             detail=f"Nuclei工具不存在: {nuclei_path}"
         )
     
-    # 检查YAML规则文件是否存在
-    if not os.path.exists(request.yaml_src):
+    # 校验并规范化YAML规则文件路径，限制在安全目录内
+    templates_base_dir = os.path.realpath(os.path.abspath(os.path.dirname(nuclei_path)))
+    yaml_src_path = os.path.realpath(os.path.abspath(request.yaml_src))
+    if os.path.commonpath([templates_base_dir, yaml_src_path]) != templates_base_dir:
         raise HTTPException(
             status_code=400,
-            detail=f"YAML规则文件不存在: {request.yaml_src}"
+            detail="YAML规则文件路径不在允许的目录内"
+        )
+    
+    # 检查YAML规则文件是否存在
+    if not os.path.exists(yaml_src_path):
+        raise HTTPException(
+            status_code=400,
+            detail=f"YAML规则文件不存在: {yaml_src_path}"
         )
     
     # 构建Nuclei验证命令
-    command = f"{nuclei_path} -validate -t {request.yaml_src}"
+    command = f"{nuclei_path} -validate -t {yaml_src_path}"
     
     # 执行命令
     result = run_command(command, timeout=60)  # 验证通常很快，给60秒超时
