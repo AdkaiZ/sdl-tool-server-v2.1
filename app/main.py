@@ -3,8 +3,8 @@ import logging
 from fastapi.middleware.cors import CORSMiddleware
 
 # 导入路由
-from .routers import system, files
-from .routers.tools import joern, dependency_check, maven, syft, nuclei, katana
+from .routers import system, files, tasks
+from .routers.tools import joern, dependency_check, maven, syft, nuclei, katana, git
 
 # 配置
 from .config import get_settings
@@ -44,6 +44,9 @@ app.include_router(system.router)
 # 添加文件路由
 app.include_router(files.router)
 
+# 添加任务管理路由
+app.include_router(tasks.router)
+
 # 添加工具路由
 app.include_router(joern.router)
 app.include_router(dependency_check.router)
@@ -51,6 +54,7 @@ app.include_router(maven.router)
 app.include_router(syft.router)
 app.include_router(nuclei.router)
 app.include_router(katana.router)
+app.include_router(git.router)
 
 # 启动时的事件
 @app.on_event("startup")
@@ -71,3 +75,4 @@ async def startup_event():
     logger.info(f"  Nuclei: {settings.tools.nuclei}")
     logger.info(f"  Katana: {settings.tools.katana}")
     logger.info(f"  Syft: {settings.tools.syft}")
+    logger.info(f"  Git: {settings.tools.git}")

@@ -12,6 +12,7 @@ SDL Tool Server 是一个对内个人使用的工具服务，为多个安全工�
 - **Nuclei**：漏洞扫描工具
 - **Katana**：网站爬虫工具
 - **Syft**：软件物料清单(SBOM)分析工具
+- **Git**：代码版本控制工具，提供代码克隆功能
 
 ## 环境要求
 
@@ -67,6 +68,7 @@ tools:
   nuclei: "/usr/local/bin/nuclei"
   katana: "/usr/local/bin/katana"
   syft: "/usr/local/bin/syft"
+  git: "/usr/bin/git"
 ```
 
 ### 3. 启动服务
@@ -113,6 +115,10 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 - **Katana**
   - `POST /api/tools/katana/scan` - 执行网站爬虫
 
+- **Git**
+  - `POST /api/tools/git/clone` - 克隆 Git 仓库
+  - `GET /api/tools/git/status` - 检查 Git 工具状态
+
 ## 命令行参数
 
 启动服务器时可以使用以下命令行参数覆盖配置文件中的设置：
@@ -144,6 +150,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --log-level debug
 - `SDL_TOOL_TOOL_NUCLEI` - Nuclei 工具路径
 - `SDL_TOOL_TOOL_KATANA` - Katana 工具路径
 - `SDL_TOOL_TOOL_SYFT` - Syft 工具路径
+- `SDL_TOOL_TOOL_GIT` - Git 工具路径
 
 ## 文档
 

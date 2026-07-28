@@ -163,6 +163,16 @@ curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -
 syft version
 ```
 
+### 7. 安装 Git
+
+```bash
+# 安装 Git
+sudo yum install -y git
+
+# 验证安装
+git --version
+```
+
 ## 部署 SDL Tool Server
 
 ### 1. 克隆项目
@@ -213,6 +223,7 @@ tools:
   nuclei: "$HOME/go/bin/nuclei"
   katana: "$HOME/go/bin/katana"
   syft: "/usr/local/bin/syft"
+  git: "/usr/bin/git"
 ```
 
 ### 4. 创建必要的目录

@@ -3,3 +3,9 @@ uvicorn[standard]
 pydantic
 python-multipart
 PyYAML
+celery[redis]
+redis
+sqlalchemy
+aiofiles
+websockets
+aiosqlite

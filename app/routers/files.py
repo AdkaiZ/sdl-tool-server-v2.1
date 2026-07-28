@@ -81,6 +81,7 @@ async def upload_file(
 @router.get("/report")
 async def get_report(
     path: str = Query(..., description="报告文件路径"),
+    return_content: bool = Query(False, description="是否直接返回内容（仅适用于JSON文件）"),
     settings: Settings = Depends(get_settings)
 ):
     """
@@ -88,9 +89,10 @@ async def get_report(
     
     参数:
     - path: 报告文件路径
+    - return_content: 如果为True且是JSON文件，则直接返回JSON内容而非文件下载
     
     返回:
-    - 报告文件内容
+    - 报告文件内容或JSON响应
     """
     # 安全检查：确保路径在报告目录内
     abs_path = os.path.abspath(path)
@@ -109,7 +111,26 @@ async def get_report(
             detail=f"报告文件不存在: {path}"
         )
     
-    # 直接返回文件内容
+    # 检查是否返回JSON内容
+    file_ext = Path(abs_path).suffix.lower()
+    if return_content and file_ext == '.json':
+        try:
+            import json
+            with open(abs_path, 'r', encoding='utf-8') as f:
+                json_content = json.load(f)
+            return json_content
+        except json.JSONDecodeError:
+            raise HTTPException(
+                status_code=422,
+                detail="JSON文件格式无效"
+            )
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"读取JSON文件时出错: {str(e)}"
+            )
+    
+    # 默认行为：直接返回文件下载
     return FileResponse(
         path=abs_path,
         filename=os.path.basename(abs_path),

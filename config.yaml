@@ -11,6 +11,7 @@ default_timeout: 300  # 默认命令超时时间（秒）
 reports_dir: "./reports"
 uploads_dir: "./uploads"
 scripts_dir: "./scripts"
+clones_dir: "./clones"  # Git克隆目录
 
 # 工具路径设置 (根据实际安装路径修改)
 tools:
@@ -20,6 +21,7 @@ tools:
   nuclei: "/usr/local/bin/nuclei"
   katana: "/usr/local/bin/katana"
   syft: "/usr/local/bin/syft"
+  git: "/usr/bin/git"  
 
 # 高级设置
 max_upload_size: 31457280  # 30MB 上传文件大小限制
